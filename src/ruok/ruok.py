@@ -183,7 +183,7 @@ def display_error(
   handler: Callable[[Exception], None] | None = None,
   displayer: Callable[[Exception], None] | None = None,
   strip_early_returns: bool = True,
-  show_propagation: bool = False,
+  show_propagation: bool = True,
   raw_raise: bool = False,
   catch_keyboard_interrupt: bool = True,
   color: bool | None = None,
