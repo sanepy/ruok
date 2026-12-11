@@ -123,6 +123,21 @@ def catch[**P, T](f: Callable[P, T], /) -> Callable[P, RE[T]]: ...
 
 
 def catch(*exceptions_or_func: object) -> object:
+  """Decorator that makes a callable return a value-or-exception result (`RE[T]`).
+
+  `RE[T]` is `Res[T, Exception]`, that is `Ok[T] | Err[Exception]`, so the
+  result is `Ok(value)` on success and `Err(exc)` when a caught exception
+  is raised.
+
+  Can be used bare (`@catch`), which catches `Exception` by default, or with
+  specific exception types (`@catch(ValueError, KeyError)`).
+
+  Args:
+    exceptions: Exception types to catch. Defaults to `Exception`.
+
+  Returns:
+    A decorator capable of wrapping both sync and async callables.
+  """
   bare_catch_s_func: Callable[..., object] | None = None
 
   match exceptions_or_func:
@@ -226,7 +241,7 @@ def display_error(
       prints the content lines bare.
 
   Returns:
-    A decorator capable of wrapping both sync and async functions.
+    A decorator capable of wrapping both sync and async callables.
   """
 
   def _handle_exception(exc: Exception) -> None:
