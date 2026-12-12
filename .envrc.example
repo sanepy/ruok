@@ -1,0 +1,4 @@
+use flake
+unset PYTHONPATH
+uv sync
+. .venv/bin/activate
