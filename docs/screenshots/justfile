@@ -1,0 +1,29 @@
+mod top '../../justfile'
+
+@_:
+  just --list
+
+# Regenerate every screenshot into out/.
+shots: \
+  (shot "hook") \
+  (shot "lucky_number_pipeline_fail") \
+  (shot "more_elaborate_error")
+
+# Regenerate a single screenshot, e.g. just shot hook
+shot name: (top::ensure "freeze")
+  #!/usr/bin/env bash
+  set -euo pipefail
+  mkdir -p out
+  unset NO_COLOR
+  export COLUMNS=80 FORCE_COLOR=1
+  # freeze execs without a shell; the sh -c wrapper swallows the exit 1 that
+  # error scenarios end with by design. A real crash still renders its
+  # traceback into the image.
+  freeze --execute "sh -c 'uv run --no-sync python {{name}}.py || true'" --output "out/{{name}}.svg" \
+    --padding 0 --margin 0 --background "#000000"
+  # freeze leaves extra pixels of window chrome below the last row. Crop the
+  # SVG to 5px under the final baseline. No viewBox, so lowering height
+  # suffices.
+  last=$(grep -o '<text [^>]*>' "out/{{name}}.svg" | grep -o 'y="[0-9.]*' | cut -d'"' -f2 | sort -n | tail -1)
+  height=$(awk -v y="$last" 'BEGIN{printf "%.2f", y + 5}')
+  sed -i "s/height=\"[0-9.]*\"/height=\"$height\"/g" "out/{{name}}.svg"

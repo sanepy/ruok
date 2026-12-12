@@ -131,8 +131,8 @@ That makes it incredibly composable, because `@catch` is also used to deal with
 from ruok import RE, catch, is_ok
 
 @catch
-def get_user_impure(user_id: int) -> UserSchema:
-  con = sqlite3.connect("app.db")
+def get_user(db_path: Path, user_id: int) -> UserSchema:
+  con = sqlite3.connect(db_path)
   row = con.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
   if row is None:
     raise LookupError(f"no user with id {user_id}")
@@ -152,7 +152,7 @@ def turn_user_to_number_impure(user: UserSchema) -> int:
 def lucky_number_pipeline(user_id: int) -> int:
   # ...
   updated_user_id: int = update_user_id_impure(user_id).q() # <-
-  user: UserSchema = get_user_impure(updated_user_id).q() # <-
+  user: UserSchema = get_user(Path("app.db"), updated_user_id).q() # <-
   # ...
   return turn_user_to_number_impure(user).q() # <-
 

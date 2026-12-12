@@ -44,10 +44,15 @@ ignore = ["BLE001", "C901", "COM812", "CPY001", "D", "N818", "PLR0913", "PLR0915
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["ANN201", "ANN202", "EM101", "EM102", "INP001", "PLR2004", "S101", "TRY003"]
+"docs/screenshots/*.py" = ["EM101", "EM102", "INP001", "T201", "TRY003"]
 
 [tool.basedpyright]
 reportImportCycles = false
 reportExplicitAny = false
+
+[[tool.basedpyright.executionEnvironments]]
+root = "docs/screenshots"
+reportAny = false
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
