@@ -20,13 +20,8 @@
             packages = with pkgs; [
               python314
               uv
+              charm-freeze
             ];
-
-            shellHook = ''
-              unset PYTHONPATH
-              uv sync
-              . .venv/bin/activate
-            '';
           };
         }
       );
