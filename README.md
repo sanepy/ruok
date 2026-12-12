@@ -35,8 +35,8 @@ From:
 ```python
 def get_user(db_path: Path, user_id: int) -> UserSchema | None:
   try:
-    con = sqlite3.connect(db_path)
-    row = con.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
+    with closing(sqlite3.connect(db_path)) as con:
+      row = con.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
     return UserSchema(row) if row else None # what happened?
   except Exception as e:
     return None  # what happened?
@@ -64,8 +64,8 @@ from ruok import RE, catch, is_ok
 
 @catch
 def get_user(db_path: Path, user_id: int) -> UserSchema:
-  con = sqlite3.connect(db_path)
-  row = con.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
+  with closing(sqlite3.connect(db_path)) as con:
+    row = con.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
   if row is None:
     raise LookupError(f"no user with id {user_id}")
   return UserSchema(row)
@@ -132,8 +132,8 @@ from ruok import RE, catch, is_ok
 
 @catch
 def get_user(db_path: Path, user_id: int) -> UserSchema:
-  con = sqlite3.connect(db_path)
-  row = con.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
+  with closing(sqlite3.connect(db_path)) as con:
+    row = con.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
   if row is None:
     raise LookupError(f"no user with id {user_id}")
   return UserSchema(row)
