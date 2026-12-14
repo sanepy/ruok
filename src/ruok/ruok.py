@@ -86,18 +86,18 @@ class EarlyReturn(Exception):
   pass
 
 
-class _CatchProtocol(Protocol):
+class _CatchProtocol[E: Exception](Protocol):
   @overload
   def __call__[**P, T](  # pyright: ignore[reportOverlappingOverload]
     self,
     f: Callable[P, Coroutine[Any, Any, T]],
-  ) -> Callable[P, Coroutine[Any, Any, RE[T]]]: ...
+  ) -> Callable[P, Coroutine[Any, Any, Res[T, E]]]: ...
 
   @overload
   def __call__[**P, T](
     self,
     f: Callable[P, T],
-  ) -> Callable[P, RE[T]]: ...
+  ) -> Callable[P, Res[T, E]]: ...
 
   def __call__(
     self,
@@ -106,9 +106,13 @@ class _CatchProtocol(Protocol):
 
 
 @overload
+def catch() -> _CatchProtocol[Exception]: ...
+
+
+@overload
 def catch[E: Exception](
   *exceptions: type[E],
-) -> _CatchProtocol: ...
+) -> _CatchProtocol[E]: ...
 
 
 @overload
@@ -123,14 +127,14 @@ def catch[**P, T](f: Callable[P, T], /) -> Callable[P, RE[T]]: ...
 
 
 def catch(*exceptions_or_func: object) -> object:
-  """Decorator that makes a callable return a value-or-exception result (`RE[T]`).
+  """Decorator that makes a callable return a value-or-exception result.
 
-  `RE[T]` is `Res[T, Exception]`, that is `Ok[T] | Err[Exception]`, so the
-  result is `Ok(value)` on success and `Err(exc)` when a caught exception
-  is raised.
-
-  Can be used bare (`@catch`), which catches `Exception` by default, or with
-  specific exception types (`@catch(ValueError, KeyError)`).
+  The result is `Ok(value)` on success and `Err(exc)` when a caught
+  exception is raised. Used bare (`@catch`), it catches `Exception` and
+  the result is `RE[T]`, that is `Res[T, Exception]`. With specific
+  exception types (`@catch(ValueError, KeyError)`), only those are caught
+  and the result is `Res[T, ValueError | KeyError]`; anything else
+  propagates.
 
   Args:
     exceptions: Exception types to catch. Defaults to `Exception`.
@@ -175,7 +179,7 @@ def catch(*exceptions_or_func: object) -> object:
     return _decorator(bare_catch_s_func)
 
   # Cast needed because iscoroutinefunction dispatch is runtime
-  return cast("_CatchProtocol", _decorator)
+  return cast("_CatchProtocol[Exception]", _decorator)
 
 
 class _DisplayErrorProtocol(Protocol):

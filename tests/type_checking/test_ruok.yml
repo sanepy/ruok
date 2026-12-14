@@ -114,7 +114,7 @@
     @catch(ValueError)
     def f(x: int) -> str:
         return ""
-    reveal_type(f) # N: Revealed type is "def (x: int) -> ruok.ruok.Ok[str] | ruok.ruok.Err[Exception]"
+    reveal_type(f) # N: Revealed type is "def (x: int) -> ruok.ruok.Ok[str] | ruok.ruok.Err[ValueError]"
 
 - case: catch_with_exceptions_async_preserves_signature
   main: |
@@ -122,4 +122,36 @@
     @catch(ValueError)
     async def f(x: int) -> str:
         return ""
-    reveal_type(f) # N: Revealed type is "def (x: int) -> typing.Coroutine[Any, Any, ruok.ruok.Ok[str] | ruok.ruok.Err[Exception]]"
+    reveal_type(f) # N: Revealed type is "def (x: int) -> typing.Coroutine[Any, Any, ruok.ruok.Ok[str] | ruok.ruok.Err[ValueError]]"
+
+- case: catch_typed_narrows_err_payload
+  main: |
+    from ruok import catch, is_err
+    @catch(ValueError)
+    def f() -> str:
+        return ""
+    r = f()
+    if is_err(r):
+        reveal_type(r.err()) # N: Revealed type is "ValueError"
+    else:
+        reveal_type(r.ok())  # N: Revealed type is "str"
+
+- case: catch_typed_custom_error_exposes_attributes
+  main: |
+    from ruok import catch, is_err
+    class AnException(Exception):
+        msg: str
+    @catch(AnException)
+    def connect() -> None:
+        return None
+    r = connect()
+    if is_err(r):
+        reveal_type(r.err().msg) # N: Revealed type is "str"
+
+- case: catch_typed_result_assignable_to_re
+  main: |
+    from ruok import RE, catch
+    @catch(ValueError)
+    def f() -> str:
+        return ""
+    r: RE[str] = f()
