@@ -5,7 +5,7 @@
 ci: lint typecheck test
 
 [private]
-ensure cmd:
+@ensure cmd:
   command -v {{cmd}} >/dev/null 2>&1 || { echo "{{cmd}} not on PATH." >&2; exit 1; }
 
 [group('qa')]
@@ -19,7 +19,7 @@ typecheck: (ensure "basedpyright")
 
 [group('qa')]
 test: (ensure "pytest")
-  pytest
+  uv run pytest
 
 [group('qa')]
 viz *args:
@@ -28,3 +28,8 @@ viz *args:
 [group('lifecycle')]
 release:
   bash scripts/release.sh
+
+[group('lifecycle')]
+update:
+  uv lock --upgrade
+  uv sync
