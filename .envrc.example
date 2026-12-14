@@ -1,4 +1,4 @@
 use flake
 unset PYTHONPATH
-uv sync
+uv sync --all-groups
 . .venv/bin/activate
