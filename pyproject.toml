@@ -37,6 +37,7 @@ source = "vcs"
 
 [tool.ruff]
 indent-width = 2
+extend-exclude = ["README.md"]
 
 [tool.ruff.lint]
 select = ["ALL"]
@@ -56,4 +57,5 @@ reportAny = false
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
