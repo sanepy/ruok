@@ -6,8 +6,7 @@ ci: lint typecheck test
 
 [private]
 ensure cmd:
-  #!/usr/bin/env bash
-  command -v {{cmd}} >/dev/null 2>&1 || { echo "{{cmd}} not on PATH. Run 'uv sync --group ci' to install it locally." >&2; exit 1; }
+  command -v {{cmd}} >/dev/null 2>&1 || { echo "{{cmd}} not on PATH." >&2; exit 1; }
 
 [group('qa')]
 lint: (ensure "ruff")
