@@ -37,7 +37,7 @@ def get_user(db_path: Path, user_id: int) -> UserSchema | None:
   try:
     with closing(sqlite3.connect(db_path)) as con:
       row = con.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
-    return UserSchema(row) if row else None # what happened?
+    return UserSchema(row) if row else None  # what happened?
   except Exception as e:
     return None  # what happened?
 
@@ -73,9 +73,9 @@ def get_user(db_path: Path, user_id: int) -> UserSchema:
 r_user: RE[UserSchema] = get_user(Path("app.db"), 1) # Same as Res[UserSchema, Exception]
 
 if is_ok(r_user):
-  r_user.ok().do_stuff() # a UserSchema.do_stuff()
+  r_user.ok().do_stuff()  # a UserSchema.do_stuff()
 else:
-  log(r_user.err()) # an Exception with a traceback. The error can be easily inspected.
+  log(r_user.err())  # an Exception with a traceback. The error can be easily inspected.
 ```
 
 `RE[UserSchema]` is just an alias for `Res[UserSchema, Exception]` which makes it
@@ -151,10 +151,10 @@ def turn_user_to_number_impure(user: UserSchema) -> int:
 @catch
 def lucky_number_pipeline(user_id: int) -> int:
   # ...
-  updated_user_id: int = update_user_id_impure(user_id).q() # <-
-  user: UserSchema = get_user(Path("app.db"), updated_user_id).q() # <-
+  updated_user_id: int = update_user_id_impure(user_id).q()  # <-
+  user: UserSchema = get_user(Path("app.db"), updated_user_id).q()  # <-
   # ...
-  return turn_user_to_number_impure(user).q() # <-
+  return turn_user_to_number_impure(user).q()  # <-
 
 def main(user_id: int) -> None:
   r_lucky_number: RE[int] = lucky_number_pipeline(user_id)
